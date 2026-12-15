@@ -40,7 +40,14 @@ jobs:
       - name: Domain tests
         run: npm test
       - name: Cloudflare Worker bundle validation
-        run: npm run build
+        run: npm run build -- --outdir=dist
+      - name: Preserve the exact tested Worker bundle for controlled release
+        uses: actions/upload-artifact@v4
+        with:
+          name: mirrorasia-mcp-worker-${{ github.sha }}
+          path: mcp/dist/
+          if-no-files-found: error
+          retention-days: 7
       - name: Start local Worker and verify MCP protocol
         shell: bash
         run: |
