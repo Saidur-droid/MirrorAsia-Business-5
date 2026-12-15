@@ -23,8 +23,6 @@ jobs:
     defaults:
       run:
         working-directory: mcp
-    env:
-      MCP_API_TOKEN: ${{ secrets.MCP_API_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,12 +34,14 @@ jobs:
 
       - name: Validate deployment credentials
         shell: bash
+        env:
+          RAW_MCP_API_TOKEN: ${{ secrets.MCP_API_TOKEN }}
         run: |
           if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
             echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"
             exit 1
           fi
-          normalized_token="$(printf '%s' "$MCP_API_TOKEN" | tr -d '[:space:]')"
+          normalized_token="$(printf '%s' "$RAW_MCP_API_TOKEN" | tr -d '[:space:]')"
           if [ "${#normalized_token}" -lt 32 ]; then
             echo "::error::Missing or invalid repository secret MCP_API_TOKEN (minimum 32 non-whitespace characters)"
             exit 1
@@ -108,5 +108,4 @@ jobs:
       - name: Verify remote MCP protocol and all tools
         env:
           MCP_BASE_URL: ${{ steps.health.outputs.worker_url }}
-          MCP_API_TOKEN: ${{ secrets.MCP_API_TOKEN }}
         run: npm run smoke
