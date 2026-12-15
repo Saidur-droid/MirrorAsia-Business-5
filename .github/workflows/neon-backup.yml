@@ -10,9 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backup:
-    # HARD DISABLED until encrypted backup keys are stored safely and restore is verified.
-    # Separate approval/change is required to remove `false &&` before scheduling can run.
-    if: ${{ false && vars.MIRRORASIA_BACKUPS_ENABLED == 'true' }}
+    if: vars.MIRRORASIA_BACKUPS_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
