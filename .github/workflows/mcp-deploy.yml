@@ -2,6 +2,12 @@ name: Deploy MirrorAsia MCP to Cloudflare
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "mcp/**"
+      - ".github/workflows/mcp-deploy.yml"
 
 permissions:
   contents: read
@@ -35,10 +41,13 @@ jobs:
             echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"
             exit 1
           fi
-          if [ -z "$MCP_API_TOKEN" ] || [ "${#MCP_API_TOKEN}" -lt 32 ]; then
-            echo "::error::Missing repository secret MCP_API_TOKEN (minimum 32 characters)"
+          normalized_token="$(printf '%s' "$MCP_API_TOKEN" | tr -d '[:space:]')"
+          if [ "${#normalized_token}" -lt 32 ]; then
+            echo "::error::Missing or invalid repository secret MCP_API_TOKEN (minimum 32 non-whitespace characters)"
             exit 1
           fi
+          # Remove accidental line breaks/spaces from password-manager paste before using it in HTTP headers.
+          printf 'MCP_API_TOKEN=%s\n' "$normalized_token" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
