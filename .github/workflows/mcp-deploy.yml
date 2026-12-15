@@ -18,7 +18,7 @@ jobs:
       run:
         working-directory: mcp
     env:
-      MCP_API_TOKEN: \${{ secrets.MCP_API_TOKEN }}
+      MCP_API_TOKEN: ${{ secrets.MCP_API_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,11 +31,11 @@ jobs:
       - name: Validate deployment credentials
         shell: bash
         run: |
-          if [ -z "\${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
             echo "::error::Missing repository secret CLOUDFLARE_API_TOKEN"
             exit 1
           fi
-          if [ -z "$MCP_API_TOKEN" ] || [ "\${#MCP_API_TOKEN}" -lt 32 ]; then
+          if [ -z "$MCP_API_TOKEN" ] || [ "${#MCP_API_TOKEN}" -lt 32 ]; then
             echo "::error::Missing repository secret MCP_API_TOKEN (minimum 32 characters)"
             exit 1
           fi
@@ -56,7 +56,7 @@ jobs:
         id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: fd15fb7e922cdac15c71586a770e517d
           workingDirectory: mcp
           wranglerVersion: "4.164.0"
@@ -68,7 +68,7 @@ jobs:
         id: health
         shell: bash
         env:
-          DEPLOY_OUTPUT: \${{ steps.deploy.outputs.command-output }}
+          DEPLOY_OUTPUT: ${{ steps.deploy.outputs.command-output }}
         run: |
           set -euo pipefail
           worker_url="$(printf '%s\n' "$DEPLOY_OUTPUT" | grep -Eo 'https://[[:alnum:].-]+\.workers\.dev' | head -n 1 || true)"
@@ -98,6 +98,6 @@ jobs:
 
       - name: Verify remote MCP protocol and all tools
         env:
-          MCP_BASE_URL: \${{ steps.health.outputs.worker_url }}
-          MCP_API_TOKEN: \${{ secrets.MCP_API_TOKEN }}
+          MCP_BASE_URL: ${{ steps.health.outputs.worker_url }}
+          MCP_API_TOKEN: ${{ secrets.MCP_API_TOKEN }}
         run: npm run smoke
