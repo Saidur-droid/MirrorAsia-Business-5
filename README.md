@@ -8,6 +8,22 @@ Bangladesh-first FMCG concept-testing platform using transparent synthetic simul
 
 > **Current stage: working research prototype (v0.1).** Synthetic output is illustrative, not survey evidence or a market forecast. AI-assisted critique is separate from the deterministic simulation.
 
+## Production screenshots
+
+These screenshots were captured from the live production website on 2026-12-16.
+
+### Homepage
+
+![MirrorAsia production homepage](docs/screenshots/homepage.jpg)
+
+[Open live homepage](https://mirrorasia-iabc-2026.mirrorasia-builders.workers.dev/)
+
+### Scenario Studio
+
+![MirrorAsia Scenario Studio](docs/screenshots/scenario-studio.jpg)
+
+[Open live Scenario Studio](https://mirrorasia-iabc-2026.mirrorasia-builders.workers.dev/studio)
+
 ## Why MirrorAsia exists
 
 A brand team deciding between packaging concepts, messages and price points cannot afford a full field study for every combination. This is especially difficult in markets where local consumer evidence is sparse or expensive.
