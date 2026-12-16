@@ -61,7 +61,7 @@ function previewProbability(segment: Segment, concept: Concept, price: number): 
 }
 // FNV-1a, based on a seed and a synthetic agent ID. The same synthetic agent
 // is reused across all prices so that illustrative price response is monotone.
-function syntheticRandom(seed: number, segment: Segment, id: ConceptId, agent: number): number {
+function syntheticRandom(seed: number, segment: Segment, id: ConceptId | "paired", agent: number): number {
   const key = [seed, segment, id, agent].join(":");
   let value = 2166136261;
   for (let i = 0; i < key.length; i++) {
@@ -111,7 +111,7 @@ export function runSimulation(
         lastProbability = probability;
         let signals = 0;
         for (let agent = 0; agent < scenario.syntheticAgents; agent++) {
-          if (syntheticRandom(scenario.seed, segment, concept.id, agent) < probability) signals++;
+          if (syntheticRandom(scenario.seed, segment, live ? concept.id : "paired", agent) < probability) signals++;
         }
         rows.push({
           segment,
@@ -128,7 +128,7 @@ export function runSimulation(
     }
   }
   return {
-    runId: "demo-" + simpleHash(JSON.stringify({ scenario, estimates: options?.modelEstimates ?? null })),
+    runId: (live ? "demo-" : "demo-paired-v1-") + simpleHash(JSON.stringify({ scenario, estimates: options?.modelEstimates ?? null })),
     targetSegment: scenario.targetSegment,
     rows,
     mode: live ? "live-ai" : "preview",
@@ -147,7 +147,7 @@ export function runSimulation(
       inputSeed: scenario.seed,
       methodology: live
         ? "AI-estimated propensities sampled with seeded synthetic draws; NOT calibrated to a respondent panel."
-        : "Hand-authored illustrative behavior assumptions sampled with seeded synthetic draws; no external AI inference.",
+        : "Paired preview v1. Each simulated agent uses the same draw for A and B across prices. Color and price assumptions only. No AI inference.",
       model: live ? options?.modelName ?? null : null,
       realRespondents: 0,
       syntheticSamplesAreNotHumans: true,
@@ -160,4 +160,27 @@ export function runSimulation(
       ]
     }
   };
+}
+
+// Stress test the sampling step only. The range does not quantify model bias
+// or sampling error in a human population. No remote inference is performed.
+export function previewSensitivity(scenario: Scenario) {
+  const prices = scenario.prices.map(price => ({price, min: 100, max: -100}));
+  const segment = scenario.targetSegment;
+  const draws = 32;
+  for (let offset = 0; offset < draws; offset++) {
+    const seed = (scenario.seed + offset) % 2147483648;
+    const agents = Array.from({length:scenario.syntheticAgents},(_,i)=>syntheticRandom(seed,segment,"paired",i));
+    for (const row of prices) {
+      const [a,b] = scenario.concepts.map(concept=>{
+        const threshold = previewProbability(segment,concept,row.price);
+        const count = agents.filter(x=>x<threshold).length;
+        return Math.round(count * 1000 / agents.length);
+      });
+      const gap = (a-b)/10;
+      row.min = Math.min(row.min,gap);
+      row.max = Math.max(row.max,gap);
+    }
+  }
+  return {draws, prices};
 }

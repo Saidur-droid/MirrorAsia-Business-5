@@ -1,5 +1,7 @@
 "use client";
 
+import Comparison from "./Comparison";
+import EvidenceLab from "./EvidenceLab";
 import { useMemo, useState } from "react";
 import type { Concept, Scenario, Segment } from "../lib/schema.ts";
 import type { SimulationResult } from "../lib/engine.ts";
@@ -29,7 +31,8 @@ interface AiHypothesis {
 
 export default function Home() {
   const [scenario, setScenario] = useState<Scenario>(initialScenario);
-  const [result, setResult] = useState<SimulationResult | null>(null);
+  const [run, setResult] = useState<{input:Scenario; output:SimulationResult} | null>(null);
+  const result = run?.input === scenario ? run.output : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [humanCheck, setHumanCheck] = useState(false);
@@ -130,6 +133,22 @@ export default function Home() {
       "Prices (BDT): " + scenario.prices.join(", "),
       "Simulation reference: " + (result?.runId ?? "Run simulation first"),
       "",
+      "## Hypotheses to test",
+      ...(visibleAi ? [
+        "AI model: " + visibleAi.model,
+        "Hypothesis for A: " + visibleAi.analysis.conceptA,
+        "Hypothesis for B: " + visibleAi.analysis.conceptB,
+        "Possible confounders: " + visibleAi.analysis.risks,
+        "Suggested test: " + visibleAi.analysis.nextStep,
+        "Keep these hypotheses hidden from participants."
+      ] : ["No AI critique used."]),
+      "Freeze the concepts, recruitment plan and primary outcome before recruitment.",
+      "Randomly assign one concept at a fixed price per participant within each segment.",
+      "Question: Would you buy this product at the price shown? Yes / No / Skip.",
+      "আপনি কি দেখানো দামে এই পণ্যটি কিনবেন? হ্যাঁ / না / উত্তর দিতে চাই না।",
+      "Record skips separately. Use yes divided by yes plus no and report exclusions.",
+      "Keep a separate holdout. Compare mean absolute error with a fixed 50% baseline on the same cells.",
+      "",
       "## Before recruiting",
       "- Define target sample, eligibility and a fixed question script.",
       "- Provide informed consent and a voluntary withdrawal option.",
@@ -158,13 +177,12 @@ export default function Home() {
         const message = typeof data === "object" && data !== null && "error" in data ? String(data.error) : "Simulation failed.";
         throw new Error(message);
       }
-      setResult(data as SimulationResult);
+      setResult({input:scenario,output:data as SimulationResult});
       setActiveTab("results");
     } catch (err) { setError(err instanceof Error ? err.message : "Network error."); }
     finally { setBusy(false); }
   }
   const selectedRows = useMemo(() => result?.rows.filter(r => r.segment === scenario.targetSegment) ?? [], [result,scenario.targetSegment]);
-  const best = useMemo(() => [...selectedRows].sort((a,b) => b.interestIndex-a.interestIndex)[0], [selectedRows]);
   const rowsByPrice = scenario.prices.map(price => ({
     price, a: selectedRows.find(r => r.price === price && r.conceptId === "A"),
     b: selectedRows.find(r => r.price === price && r.conceptId === "B")
@@ -173,18 +191,19 @@ export default function Home() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">M<span>✦</span></div><div><strong>MirrorAsia</strong><small>CONSUMER INTELLIGENCE</small></div></div>
       <div className="nav-title">WORKSPACE</div>
-      <div className="nav-link selected"><span>◈</span> Scenario Studio</div>
-      <div className="nav-link"><span>◎</span> Mirror Population <small>v0.1</small></div>
-      <div className="nav-link"><span>▤</span> Confidence Lab</div>
-      <div className="nav-link"><span>♧</span> Human Check</div>
+      <button type="button" onClick={()=>document.querySelector(".workspace")?.scrollIntoView({block:"start"})} className="nav-link selected"><span>◈</span> Scenario Studio</button>
+      <button type="button" onClick={()=>document.querySelector(".audience")?.scrollIntoView({block:"start"})} className="nav-link"><span>◎</span> Mirror Population <small>v0.1</small></button>
+      <button type="button" onClick={()=>document.querySelector(".confidence-panel")?.scrollIntoView({block:"start"})} className="nav-link"><span>▤</span> Confidence Lab</button>
+      <button type="button" onClick={()=>document.querySelector(".human-panel")?.scrollIntoView({block:"start"})} className="nav-link"><span>♧</span> Human Check</button>
       <div className="sidebar-bottom"><div className="side-disclaimer"><span className="status-dot"/> DEMONSTRATION MODE<p>No real consumer responses or calibrated predictions.</p></div><div className="account"><div className="avatar">MA</div><div><strong>MirrorAsia Lab</strong><small>IABC 2026 Prototype</small></div></div></div>
     </aside>
     <main className="workspace">
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> Scenario Studio <span>/</span> Beverage concept test</div><div className="right-top"><span className="chip">BD • Dhaka</span><span className="round-icon">✦</span></div></header>
       <div className="page-content"><div className="heading-row"><div><div className="eyebrow">SCENARIO STUDIO / FMCG</div><h1>Test ideas before the market.</h1><p className="subtitle">Explore hypothetical consumer responses, compare options, and see where human validation is needed.</p></div><span className="version-tag">EXPERIMENTAL v0.1</span></div>
+      <EvidenceLab/>
       <div className="steps"><span className="step active"><b>01</b> Define market</span><span className="line"/><span className="step active"><b>02</b> Compare concepts</span><span className="line"/><span className="step"><b>03</b> Explore simulation</span></div>
       <div className="dashboard-grid"><div className="main-column">
-        <section className="panel"><div className="panel-heading"><div><div className="eyebrow">01 / TARGET AUDIENCE</div><h2>Who are we exploring?</h2></div><span className="muted-icon">◉</span></div>
+        <section className="panel audience"><div className="panel-heading"><div><div className="eyebrow">01 / TARGET AUDIENCE</div><h2>Who are we exploring?</h2></div><span className="muted-icon">◉</span></div>
           <div className="field-grid"><label className="field">Country<input readOnly value="Bangladesh"/></label><label className="field">City<input readOnly value="Dhaka"/></label></div>
           <label className="field section-label">Target segment</label>
           <div className="segment-options">{segments.map(s=><button key={s.value} type="button" className={"segment-option " + (scenario.targetSegment===s.value?"chosen":"")} onClick={()=>setSegment(s.value)}><span className="radio">{scenario.targetSegment===s.value?"●":""}</span><span><strong>{s.label}</strong><small>{s.note}</small></span></button>)}</div>
@@ -198,7 +217,7 @@ export default function Home() {
             <label className="field">Brand message<textarea rows={2} maxLength={180} value={c.message} onChange={e=>updateConcept(i as 0|1,{message:e.target.value})}/></label>
           </div>)}</div>
         </section>
-        <section className="panel"><div className="panel-heading"><div><div className="eyebrow">03 / PRICING EXPLORATION</div><h2>Explore price sensitivity</h2></div><span className="muted-icon">৳</span></div><div className="pricing-row">{[79,89,99].map(price=><button type="button" key={price} onClick={()=>{setScenario(s=>({...s,prices:s.prices.includes(price)?(s.prices.length>2?s.prices.filter(p=>p!==price):s.prices):[...s.prices,price].sort((a,b)=>a-b)}));setResult(null)}} className={"price-chip "+(scenario.prices.includes(price)?"checked":"")}>{scenario.prices.includes(price)?"✓ ":""}৳{price}</button>)}</div><p className="field-footnote">Select at least two prices. All concepts are compared at each selected price.</p><p className="field-footnote">Preview scores use declared assumptions. <strong>Marketing messages are not analyzed in deterministic preview mode.</strong></p>
+        <section className="panel"><div className="panel-heading"><div><div className="eyebrow">03 / PRICING EXPLORATION</div><h2>Explore price sensitivity</h2></div><span className="muted-icon">৳</span></div><div className="pricing-row">{[79,89,99].map(price=><button type="button" key={price} onClick={()=>{setScenario(s=>({...s,prices:s.prices.includes(price)?(s.prices.length>2?s.prices.filter(p=>p!==price):s.prices):[...s.prices,price].sort((a,b)=>a-b)}));setResult(null);setResearchReport(null)}} className={"price-chip "+(scenario.prices.includes(price)?"checked":"")}>{scenario.prices.includes(price)?"✓ ":""}৳{price}</button>)}</div><p className="field-footnote">Select at least two prices. All concepts are compared at each selected price.</p><p className="field-footnote">Preview scores use declared assumptions. <strong>Marketing messages are not analyzed in deterministic preview mode.</strong></p>
           <div className="simulation-control"><span><strong>Illustrative agents per segment</strong><small>Seeded synthetic signals, not human respondents</small></span><strong>{scenario.syntheticAgents}</strong></div>
           <div className="run-footer"><div className="privacy-hint">◇ Inputs and demo results are not stored on our server.</div><button className="primary-button" type="button" disabled={busy} onClick={simulate}>{busy?"Running...":"✦ Run simulation"} <span>→</span></button></div>
           <div className="ai-action">
@@ -212,6 +231,7 @@ export default function Home() {
               <p className="field-footnote"><strong>Model:</strong> {visibleAi.model} · Real humans: 0 · Not calibrated</p>
               {([["summary","Overview"],["conceptA","Concept A"],["conceptB","Concept B"],["tradeoffs","Trade-offs"],["risks","Risks"],["nextStep","Next test"]] as const).map(([key,label])=><div className="ai-finding" key={key}><strong>{label}</strong><p>{visibleAi.analysis[key]}</p></div>)}
               <p className="result-notice">{visibleAi.warning}</p>
+              <button className="evidence-button" type="button" onClick={downloadResearchProtocol}>Export hypotheses to study plan ↓</button>
             </div>}
           </div>
           {error&&<div className="error-box" role="alert">{error}</div>}
@@ -221,7 +241,7 @@ export default function Home() {
         {!result?<div className="empty-results"><div className="empty-graphic"><span>◎</span><span>◌</span><span>✦</span></div><h3>Ready when you are.</h3><p>Choose your audience, customize both concepts, and run a scenario to explore hypothetical response patterns.</p><div className="mini-flow"><span>Concepts</span><b>→</b><span>Simulation</span><b>→</b><span>Insights</span></div></div>:<div className="result-content">
           <div className="result-tab-row"><button className={activeTab==="results"?"tab active":"tab"} onClick={()=>setActiveTab("results")}>Segment results</button><button className={activeTab==="method"?"tab active":"tab"} onClick={()=>setActiveTab("method")}>Method & sources</button></div>
           <div className="evidence-toolbar"><span>Synthetic evidence · mode, model and zero-human provenance</span><button type="button" className="evidence-button" onClick={downloadEvidence}>Download synthetic CSV ↓</button></div>
-          {activeTab==="results"?<><div className="result-highlight"><div className="eyebrow">HIGHEST ILLUSTRATIVE INTEREST • {format(scenario.targetSegment).toUpperCase()}</div><div className="highlight-value">{best?.interestIndex.toFixed(1)}<span>/ 100</span></div><strong>{best ? scenario.concepts.find(c=>c.id===best.conceptId)?.name : ""} at ৳{best?.price}</strong><p>This is a seeded synthetic interest index, not market demand or validated preference.</p></div>
+          {activeTab==="results"?<><Comparison scenario={scenario} result={result}/>
           <h3 className="section-mini">By concept and price</h3>{rowsByPrice.map(row=><div className="comparison-block" key={row.price}><strong className="price-label">৳{row.price}</strong>{[row.a,row.b].map(item=><div key={item?.conceptId} className="bar-row"><span>{item?.conceptId}</span><div className="bar-track"><div className={"bar-fill fill-"+item?.conceptId.toLowerCase()} style={{width:(item?.interestIndex??0)+"%"}}/></div><strong>{item?.interestIndex.toFixed(1)}</strong></div>)}</div>)}
           <div className="legend"><span><i className="legend-a"/> Concept A</span><span><i className="legend-b"/> Concept B</span></div>
           <div className="result-notice">ⓘ AI or hand-authored hypothetical estimates are not empirical evidence. No benchmark study exists yet.</div></>:<div className="method-details"><p><b>Run:</b> {result.runId}</p><p><b>Mode:</b> {result.mode==="preview"?"Deterministic assumptions (no AI inference)":"Model-generated hypothetical estimates"}</p><p><b>Method:</b> {result.provenance.methodology}</p><p><b>Model:</b> {result.provenance.model||"None"}</p><p><b>Population:</b> {result.provenance.populationPack}</p><p><b>Real humans:</b> 0</p><p><b>Seed:</b> {result.provenance.inputSeed}</p></div>}
@@ -237,6 +257,7 @@ export default function Home() {
             {researchError&&<p className="field-footnote" role="status">{researchError}</p>}
             {researchReport&&<div className="research-summary"><strong>Provisional, self-reported aggregate comparison</strong>
               <p>Matched cells: {researchReport.count} · Mean absolute error: {researchReport.meanAbsolutePercentagePointError} percentage points · Coverage: {researchReport.coverage}.</p>
+              <p>Always predicting 50% gives {researchReport.neutralBaselineError} points of error on these same cells. Lower error is better. Each cell has equal weight. The smallest has {researchReport.smallestCell} responses.</p>
               <p>No independent study audit or calibrated MirrorScore. These figures rely on the evidence supplied, not verified by MirrorAsia.</p>
             </div>}
           </div></div>}</section>

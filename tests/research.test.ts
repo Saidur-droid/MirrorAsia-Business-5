@@ -31,3 +31,15 @@ test("honest error comparison never self-certifies calibration",()=>{
   assert.equal(report?.calibrationIsValidated,false);
   assert.ok((report?.meanAbsolutePercentagePointError??0)>=0);
 });
+test("missing counts and impossible dates are never silently normalized",()=>{
+  for (const invalid of [row.replace(",7,10,",",,10,"),row.replace("2026-11-06","2026-02-30")]){
+    assert.throws(()=>parseHumanAggregateCSV(header+"\n"+invalid));
+  }
+});
+test("flat baseline gives each matched cell equal weight",()=>{
+  const second="study-001,students,B,79,10,20,true,consented-study-ref,2026-11-06";
+  const report=compareAggregateEvidence(runSimulation(scenario),[header,row,second].join("\n"));
+  assert.equal(report?.neutralBaselineError,10);
+  assert.equal(report?.smallestCell,10);
+  assert.equal(report?.calibrationIsValidated,false);
+});
