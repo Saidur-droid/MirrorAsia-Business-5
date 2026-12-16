@@ -1,6 +1,6 @@
 # MirrorAsia — MCP Usage Evidence
 
-**Status:** Implementation branch created. Deployment and remote-host verification remain pending until CI and Cloudflare release checks pass.
+The [deployment run](https://github.com/Saidur-droid/MirrorAsia-Business-5/actions/runs/49606438171) verified the remote Worker, authenticated tool discovery and tool calls. The public [health endpoint](https://mirrorasia-mcp-iabc-2026.mirrorasia-builders.workers.dev/health) reports service status. Tool calls require authentication.
 
 ## 1. MCP servers built
 

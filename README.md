@@ -50,7 +50,7 @@ Our initial use case is beverage concept and price screening in Dhaka, Banglades
 | Synthetic price and concept comparison | Deterministic preview; reproducible with a fixed seed |
 | Real model critique | Opt-in Workers AI, bounded outputs; does not alter preview results |
 | Human Check | Protocol and aggregate comparison implemented; participant collection and deployment require separate review |
-| Bangladesh BBS/HIES context | Published aggregate snapshot in [real data](real%20data/2026-11-14/README.md); not integrated into live simulation or a purchasing benchmark |
+| Bangladesh BBS/HIES context | The [November 14 source registry](mcp/src/research.ts) records sources and limitations. The simulation does not use these records to predict purchases. |
 | Human benchmark / validated predictive accuracy / MirrorScore | Not available; real consented study and independent holdout evaluation required |
 | Customers, revenue, NRB collaboration | No verified claims in this repository |
 | MCP | Three logical server identities and eight tools; local CI and authenticated remote MCP smoke tests passed. [Deployment verification](https://github.com/Saidur-droid/MirrorAsia-Business-5/actions/runs/49606438171) · [MCP health](https://mirrorasia-mcp-iabc-2026.mirrorasia-builders.workers.dev/health) |
@@ -87,9 +87,9 @@ See [the December 15 production verification report](docs/PRODUCTION-VERIFICATIO
 | [worker](worker) | Cloudflare API, AI critique and pilot research handlers |
 | [mcp](mcp) | Simulation, Research and Population MCP interfaces |
 | [tests](tests) | Engine, research, API/AI and UI-art tests |
-| [real data](real%20data/2026-11-14) | Published aggregate context, source registry and caveats |
+| [Research sources](mcp/src/research.ts) | Dataset identifiers, coverage, rights review and limitations |
 | [docs](docs) | Business model, technical evidence, ethics and releases |
-| [historical homepage source](source/production-snapshot/20261015-hd2) | Partial October production snapshot, not a complete current deployable artifact |
+| [Production snapshot](source/production-snapshot/20261215-live) | Six Worker modules archived on December 15 for recovery |
 
 ## Run locally
 
@@ -108,13 +108,13 @@ Open http://localhost:3000. Local Next.js and production Worker routes differ; A
 
 Initial buyers: FMCG brand teams, insights teams and agencies. Proposed business path: managed screening service → enterprise workspace → population API. Bangladesh first; other markets require local data, source-rights checks, independent evaluation and a separate population pack. These are business hypotheses, not verified traction.
 
-- [Business model](docs/02-BUSINESS-MODEL.md) · [Population roadmap](docs/14-SCIENTIFIC-POPULATION-MASTER-PLAN.md)
-- [Human research protocol](docs/HUMAN-VALIDATION-PROTOCOL.md) · [AI provenance](docs/AI-PROVENANCE.md)
-- [Data governance](real%20data/2026-11-14/LEGAL_AND_DATA_GOVERNANCE.md) · [MCP evidence](docs/MCP-USAGE-EVIDENCE.md)
+- [Business model](docs/02-BUSINESS-MODEL.md) · [Bangladesh population roadmap](docs/17-BANGLADESH-ALL-CATEGORY-POPULATION-INTELLIGENCE.md)
+- [Human research plan](docs/MIRRORASIA-RESEARCH-TO-PRODUCT.md) · [Aggregate validation code](src/lib/research.ts) · [AI provenance](docs/AI-PROVENANCE.md)
+- [Data ethics and risk](docs/08-MOAT-ETHICS-AND-RISK.md) · [MCP evidence](docs/MCP-USAGE-EVIDENCE.md)
 - [November 6 release evidence](docs/releases/2026-11-06-ai-research-production.md) · [October homepage release](docs/releases/2026-10-15-live-homepage.md)
-- [Historical business plan](docs/archive/ORIGINAL-BUSINESS-PLAN.md) (vision and targets, not proof of current capabilities)
+- [Product and calibration roadmap](docs/03-PRODUCT-AND-CALIBRATION-ARCHITECTURE.md) (planned capabilities)
 
-Competition submission materials remain in the [central tracker](https://github.com/Saidur-droid/global-hackathon-opportunity-tracking/blob/main/opportunities/international-ai-builders-congress-2026/MIRRORASIA/README.md).
+For a walkthrough of the public prototype, see the [review guide](docs/JUDGE-READINESS.md). The team keeps submission records in a private tracker.
 
 ## Responsible development
 
