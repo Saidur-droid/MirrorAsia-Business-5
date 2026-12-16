@@ -45,7 +45,7 @@ The Cloudflare Worker script download was read directly and its modules hashed. 
 | `studio.mjs` | 310,657 | `b1a972de5e2b85764656c87d559135b29830f6c3834eda0405c584c3a31879be` |
 | `ai-analysis.mjs` | 6,432 | `b7294e015eef34e05738b2559a1945c158113c953f0cf34bc3c30c345506716e` |
 
-The deployed `legacy.mjs` hash matches the October 15 production release record. The full six-module Worker download was captured from the live Cloudflare script endpoint and archived byte-for-byte in [source/production-snapshot/20261215-live](../tree/main/source/production-snapshot/20261215-live). Each module's SHA-256 is recorded above; the archived source is an exact recovery snapshot of the current production upload. This closes the source-recovery gap. The original build pipeline is still not proven to deterministically regenerate these historical production modules, so the archive is a recovery snapshot, not a claim that `npm run build` recreates the production deployment. Do not upload an older generated bundle over this Worker.
+The deployed `legacy.mjs` hash matches the October 15 production release record. The full six-module Worker download was captured from the live Cloudflare script endpoint and archived byte-for-byte in [source/production-snapshot/20261215-live](../source/production-snapshot/20261215-live). Each module's SHA-256 is recorded above; the archived source is an exact recovery snapshot of the current production upload. This closes the source-recovery gap. The original build pipeline is still not proven to deterministically regenerate these historical production modules, so the archive is a recovery snapshot, not a claim that `npm run build` recreates the production deployment. Do not upload an older generated bundle over this Worker.
 
 ## D1 quota database inspection
 
@@ -71,7 +71,7 @@ These MCP checks are local CI tests; they do not establish that a remote MCP Wor
 - Repository name and every previously submitted URL are intentionally unchanged.
 - Repository About and Homepage metadata need a repository-settings write capability; the available GitHub connector here can inspect repository metadata but does not expose a repository metadata update operation.
 - Production screenshot capture was performed for the homepage and Studio during this review. A stable binary screenshot upload into the repository was not available through the connected tools, so no expiring screenshot URL is embedded here.
-- Remote MCP Worker deployment remains unverified. The project has a manual deployment workflow, and CI now preserves the exact tested bundle as a short-retention artifact. The workflow still requires the owner to configure the two repository secrets `CLOUDFLARE_API_TOKEN` and `MCP_API_TOKEN`; the connected GitHub integration cannot create Actions secrets or dispatch a workflow. No remote MCP Worker currently exists under the expected Worker name. Do not claim remote MCP availability yet.
+- The [subsequent MCP deployment run](https://github.com/Saidur-droid/MirrorAsia-Business-5/actions/runs/49606438171) completed the remote checks that were pending at the time of this report.
 
 ## Evidence boundary
 
