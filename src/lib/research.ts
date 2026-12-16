@@ -20,14 +20,15 @@ export function parseHumanAggregateCSV(csv: string): HumanBenchmark[] {
     }
     const [studyId, segment, conceptId, p, positiveText, respondentsText, consentText, source, observedAt] = c.map(x => x.trim());
     const price = Number(p), positive = Number(positiveText), respondents = Number(respondentsText);
-    if (studyId.length < 3 || studyId.length > 60 || /[=+@\-]/.test(studyId[0] ?? "") ||
+    if (![p,positiveText,respondentsText].every(field=>/^\d+$/.test(field)) ||
+      studyId.length < 3 || studyId.length > 60 || /[=+@\-]/.test(studyId[0] ?? "") ||
       !SEGMENTS.includes(segment as Segment) || (conceptId !== "A" && conceptId !== "B") ||
       !Number.isInteger(price) || price < 20 || price > 500 ||
       !Number.isInteger(positive) || positive < 0 || !Number.isInteger(respondents) ||
       respondents < 1 || respondents > 100000 || positive > respondents ||
       consentText !== "true" || source.length < 3 || source.length > 100 ||
       /[=+@\-]/.test(source[0] ?? "") || !/^\d{4}-\d\d-\d\d$/.test(observedAt) ||
-      !Number.isFinite(Date.parse(observedAt))) {
+      !Number.isFinite(Date.parse(observedAt)) || new Date(observedAt).toISOString().slice(0,10)!==observedAt) {
       throw new Error("Invalid or unverified aggregate data at row " + (idx + 2) + ".");
     }
     const key = [segment,conceptId,price].join(":");

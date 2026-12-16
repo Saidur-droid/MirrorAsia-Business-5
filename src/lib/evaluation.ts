@@ -15,6 +15,8 @@ export interface HumanBenchmark {
 }
 export interface BenchmarkComparison {
   count: number;
+  neutralBaselineError: number;
+  smallestCell: number;
   meanAbsolutePercentagePointError: number;
   coverage: "partial" | "complete";
   calibrationIsValidated: false;
@@ -27,6 +29,8 @@ export function compareToHumanEvidence(
   const lookup = new Map(predicted.map(row => [[row.segment,row.conceptId,row.price].join(":"), row]));
   const seen = new Set<string>();
   let errors = 0;
+  let baseline = 0;
+  let smallestCell = Infinity;
   let count = 0;
   for (const row of human) {
     if (!row.consentVerified || !row.source.trim() || !Number.isFinite(Date.parse(row.observedAt)) ||
@@ -39,11 +43,16 @@ export function compareToHumanEvidence(
     seen.add(key);
     const prediction = lookup.get(key);
     if (!prediction) throw new Error("Unmatched benchmark cell.");
-    errors += Math.abs(prediction.interestIndex - (row.positive/row.respondents*100));
+    const observed = row.positive / row.respondents * 100;
+    errors += Math.abs(prediction.interestIndex - observed);
+    baseline += Math.abs(50 - observed);
+    smallestCell = Math.min(smallestCell, row.respondents);
     count++;
   }
   return {
     count,
+    neutralBaselineError: Math.round(baseline/count*100)/100,
+    smallestCell,
     meanAbsolutePercentagePointError: Math.round(errors/count*100)/100,
     coverage: count === predicted.length ? "complete" : "partial",
     calibrationIsValidated: false
