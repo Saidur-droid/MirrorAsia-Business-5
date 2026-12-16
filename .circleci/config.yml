@@ -25,7 +25,7 @@ jobs:
               const html = fs.readFileSync("dist/index.html", "utf8");
               const js = fs.readFileSync("dist/assets/entry.js", "utf8");
               const css = fs.readFileSync("dist/assets/app.css", "utf8");
-              if (!html.includes("/assets/entry.js") || !js.includes("Simulate better") || !js.includes("/studio") || !css.includes(".ma-landing")) process.exit(1);
+              if (!html.includes("/assets/entry.js") || !js.includes("ma-headline") || !js.includes("/studio") || !css.includes(".ma-landing")) process.exit(1);
               console.log("Landing and studio are present in the built assets.");
             '
       - run:
