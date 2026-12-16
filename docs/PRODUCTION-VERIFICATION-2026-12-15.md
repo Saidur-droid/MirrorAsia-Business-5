@@ -2,6 +2,12 @@
 
 This report records what was inspected against the live Cloudflare account and public production URL. It is not a release authorization and does not change any URL or deploy new code.
 
+## Follow-up on December 16, 2026
+
+The [MCP deployment run](https://github.com/Saidur-droid/MirrorAsia-Business-5/actions/runs/49606438171) subsequently passed deployment, health and authenticated tool checks. This supersedes the earlier MCP deployment status recorded below. On December 16 the public [MCP health endpoint](https://mirrorasia-mcp-iabc-2026.mirrorasia-builders.workers.dev/health) returned HTTP 200. Authenticated MCP tests were not repeated during this follow-up.
+
+The production homepage, Studio, JavaScript, CSS and API health endpoint returned HTTP 200. A synthetic preview request to `/api/simulate` with two concepts, three prices and 120 agents returned 18 rows and zero real respondents.
+
 ## Public production checks
 
 All checks below were fetched live on 2026-12-15:
