@@ -53,7 +53,7 @@ Our initial use case is beverage concept and price screening in Dhaka, Banglades
 | Bangladesh BBS/HIES context | Published aggregate snapshot in [real data](real%20data/2026-11-14/README.md); not integrated into live simulation or a purchasing benchmark |
 | Human benchmark / validated predictive accuracy / MirrorScore | Not available; real consented study and independent holdout evaluation required |
 | Customers, revenue, NRB collaboration | No verified claims in this repository |
-| MCP | Three logical server identities and eight tools; local MCP CI passes. Remote Worker deployment and authenticated public verification are not complete |
+| MCP | Three logical server identities and eight tools; local CI and authenticated remote MCP smoke tests passed. [Deployment verification](https://github.com/Saidur-droid/MirrorAsia-Business-5/actions/runs/49606438171) · [MCP health](https://mirrorasia-mcp-iabc-2026.mirrorasia-builders.workers.dev/health) |
 
 ## System architecture
 
@@ -74,7 +74,11 @@ flowchart TD
 
 **Stack:** React, Next.js, TypeScript, Cloudflare Workers, Workers AI, D1 quota controls, optional Hyperdrive/PostgreSQL integration, GitHub Actions, MCP Streamable HTTP. Existing production releases were deployed separately; the historical generated bundles and current source are not asserted to be byte-identical to the currently deployed Worker. Do not deploy an old bundle over production.
 
-## Current production verification\n\nSee [the December 15 production verification report](docs/PRODUCTION-VERIFICATION-2026-12-15.md) for live HTTP checks, deployed Worker module fingerprints, D1 quota schema, and GitHub CI run links. This report distinguishes deployed code from repository source and does not imply research collection or remote MCP deployment.\n\n## Repository guide
+## Current production verification
+
+See [the December 15 production verification report](docs/PRODUCTION-VERIFICATION-2026-12-15.md) for live HTTP checks, deployed Worker module fingerprints, D1 quota schema, and GitHub CI run links. This report distinguishes deployed code from repository source and does not imply live research collection. Remote MCP deployment was subsequently verified in the successful December 15 deployment run linked above.
+
+## Repository guide
 
 | Path | Purpose |
 | --- | --- |
