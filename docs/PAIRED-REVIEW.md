@@ -61,3 +61,28 @@ A local build can demonstrate Human Check without AI. Only demonstrate real mode
 **Expansion.** A second market needs licensed local sources, consented outcomes, translated prompts, a local reviewer and fresh holdout evaluation. No international partner or NRB contribution is claimed. Record actual work and contributor permission before attribution.
 
 **Development disclosure.** OpenAI Codex assisted with the candidate implementation, automated checks, benchmark and review material. Human review, independent customer validation and final competition approval remain unverified.
+
+## Can price improve a beverage choice forecast?
+
+**Separate public-data experiment, December 16.** Open Price evidence in the candidate to explore the three evaluation windows, including every week in which the price model did worse. Open Pilot budget to vary the buyer's time and cost assumptions. Neither panel sends inputs over the network.
+
+The [ISLR OJ dataset](https://rdrr.io/cran/ISLR/man/OJ.html) contains 1,070 orange juice purchases. The binary target is Citrus Hill versus Minute Maid, conditional on buying one of the two. We did not model non-purchase, willingness to pay, packaging or text. The dataset has no verified link to the target Dhaka population. No research participant records were collected for this project.
+
+### Method and result
+
+Use weeks 227–239 as the initial 258 training observations. Predict the next 13 weeks, refit using only earlier weeks, and repeat twice. Each test observation receives exactly one prediction. Models use the historical overall share, a logistic model with store intercepts, or those intercepts plus the difference in the two sale prices. No loyalty feature, identity or target-week brand share is used. Sale prices must be available at prediction time. Hyperparameters are fixed in the [script](../scripts/price-audit.mjs).
+
+| Weeks tested | Earlier purchases | Test purchases | Overall share loss | Store loss | Store + price loss | Weeks improved vs store |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 240–252 | 258 | 190 | 0.2490 | 0.2560 | 0.2474 | 9/13 |
+| 253–265 | 448 | 293 | 0.2389 | 0.1992 | 0.1724 | 12/13 |
+| 266–278 | 741 | 329 | 0.2307 | 0.2064 | 0.1835 | 8/13 |
+| Pooled | — | 812 | 0.2380 | 0.2154 | 0.1945 | 29/39 |
+
+Brier loss is the mean squared difference between a probability and a binary outcome. We weight pooled scores by purchase count. Relative loss reduction is 1 − 0.19445168 / 0.21542894 = **9.74%**. A second local calculation using SciPy BFGS agreed to six decimal places for the window losses. This checks the computation only. It does not establish independent replication, statistical significance, causal price effects, or a gain in percentage accuracy. Repeat buyers, promotion effects and time trends can affect these results. Adding price failed to improve 10 of 39 weeks.
+
+**Reproduce.** With Node 22.16+, download the [public CSV](https://vincentarelbundock.github.io/Rdatasets/csv/ISLR/OJ.csv) locally as OJ.csv. Run `node scripts/price-audit.mjs OJ.csv --check` from the repository root. This checks the source SHA-256, refits all models and compares [aggregate outputs](evidence/price-audit.json). The repository includes no raw purchase rows. To build the offline review after npm ci, run `node scripts/offline-review.mjs`. It runs the paired preview locally with cloud AI disabled.
+
+**Decision for a buyer.** Use price as a candidate feature for the next local study. Require a separate, permissioned local holdout before using a trained model for Bangladeshi decisions. The public-data model never feeds the synthetic scores.
+
+**বাংলা সারাংশ।** দোকানের তথ্যের সঙ্গে দুই ব্র্যান্ডের দামের ব্যবধান যোগ করে পরবর্তী সপ্তাহগুলোর কেনাকাটা যাচাই করেছি। ৮১২টি পরীক্ষার রেকর্ডে গড় ব্রায়ার ত্রুটি ৯.৭৪% কমেছে। ৩৯ সপ্তাহের ১০টিতে উন্নতি হয়নি। এই পরীক্ষা দিয়ে ঢাকার মানুষের কেনাকাটা বা পণ্যের মোট চাহিদা সম্পর্কে সিদ্ধান্ত নেওয়া যাবে না।

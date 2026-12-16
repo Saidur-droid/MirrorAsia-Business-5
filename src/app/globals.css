@@ -37,3 +37,25 @@
 .paired th,.paired td{text-align:right;padding:8px 0;border-bottom:1px solid #ded6f1}
 .paired th:first-child,.paired td:first-child{text-align:left}
 .paired tbody td:nth-child(2){font-weight:700}
+
+.lab{margin:0 0 22px;color:#292441}
+.lab-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab-nav button,.lab select,.lab input{color:#433b64;background:white;border:1px solid #e0dced;border-radius:9px;padding:10px 13px;font-size:13px;font-weight:600}
+.lab-nav button[aria-pressed=true]{background:#30284c;color:white;border-color:#30284c}
+.lab-nav .lab-lang{margin-left:auto;color:#5845a8}
+.lab-body{padding:clamp(16px,3vw,30px);background:white;border:1px solid #e7e3f3;border-radius:16px;margin-top:12px}
+.lab-body h2{margin:10px 0;font-size:clamp(18px,2vw,25px);line-height:1.3}
+.lab p,.lab summary,.lab label{font-size:14px;line-height:1.6;color:#564f6e;max-width:80ch}
+.lab summary{cursor:pointer;color:#504199;font-weight:600;margin-top:22px}
+.lab-grid,.lab-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,164px),1fr));gap:12px;margin:18px 0}
+.lab-grid div{border-radius:12px;background:#f4f2fc;padding:18px;color:#584c78;font-size:13px;overflow-wrap:anywhere}
+.lab-grid b{display:block;font-size:26px;color:#30284c;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.lab-fields input{display:block;width:100%;margin-top:6px}
+.lab-bar{display:grid;grid-template-columns:minmax(90px,22%) 1fr 62px;align-items:center;gap:12px;font-size:13px;margin:14px 0}
+.lab-bar div{height:12px;background:#f2f0f7;border-radius:6px}
+.lab-bar i{display:block;height:100%;background:#aca3cf;border-radius:6px}
+.lab-bar+.lab-bar+.lab-bar i{background:#5742bf}
+@media(max-width:540px){.lab-nav button{font-size:12px;padding:8px}.lab-nav .lab-lang{margin-left:0}.lab-grid div{padding:12px}.lab-body p{font-size:13px}}
+.sidebar button.nav-link{width:100%;border:0;text-align:left;font-family:inherit}
+.sidebar button.nav-link:not(.selected){background:transparent}
+.sidebar button.nav-link:hover{background:#363455;color:white}

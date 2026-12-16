@@ -1,6 +1,7 @@
 "use client";
 
 import Comparison from "./Comparison";
+import EvidenceLab from "./EvidenceLab";
 import { useMemo, useState } from "react";
 import type { Concept, Scenario, Segment } from "../lib/schema.ts";
 import type { SimulationResult } from "../lib/engine.ts";
@@ -190,18 +191,19 @@ export default function Home() {
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">M<span>✦</span></div><div><strong>MirrorAsia</strong><small>CONSUMER INTELLIGENCE</small></div></div>
       <div className="nav-title">WORKSPACE</div>
-      <div className="nav-link selected"><span>◈</span> Scenario Studio</div>
-      <div className="nav-link"><span>◎</span> Mirror Population <small>v0.1</small></div>
-      <div className="nav-link"><span>▤</span> Confidence Lab</div>
-      <div className="nav-link"><span>♧</span> Human Check</div>
+      <button type="button" onClick={()=>document.querySelector(".workspace")?.scrollIntoView({block:"start"})} className="nav-link selected"><span>◈</span> Scenario Studio</button>
+      <button type="button" onClick={()=>document.querySelector(".audience")?.scrollIntoView({block:"start"})} className="nav-link"><span>◎</span> Mirror Population <small>v0.1</small></button>
+      <button type="button" onClick={()=>document.querySelector(".confidence-panel")?.scrollIntoView({block:"start"})} className="nav-link"><span>▤</span> Confidence Lab</button>
+      <button type="button" onClick={()=>document.querySelector(".human-panel")?.scrollIntoView({block:"start"})} className="nav-link"><span>♧</span> Human Check</button>
       <div className="sidebar-bottom"><div className="side-disclaimer"><span className="status-dot"/> DEMONSTRATION MODE<p>No real consumer responses or calibrated predictions.</p></div><div className="account"><div className="avatar">MA</div><div><strong>MirrorAsia Lab</strong><small>IABC 2026 Prototype</small></div></div></div>
     </aside>
     <main className="workspace">
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> Scenario Studio <span>/</span> Beverage concept test</div><div className="right-top"><span className="chip">BD • Dhaka</span><span className="round-icon">✦</span></div></header>
       <div className="page-content"><div className="heading-row"><div><div className="eyebrow">SCENARIO STUDIO / FMCG</div><h1>Test ideas before the market.</h1><p className="subtitle">Explore hypothetical consumer responses, compare options, and see where human validation is needed.</p></div><span className="version-tag">EXPERIMENTAL v0.1</span></div>
+      <EvidenceLab/>
       <div className="steps"><span className="step active"><b>01</b> Define market</span><span className="line"/><span className="step active"><b>02</b> Compare concepts</span><span className="line"/><span className="step"><b>03</b> Explore simulation</span></div>
       <div className="dashboard-grid"><div className="main-column">
-        <section className="panel"><div className="panel-heading"><div><div className="eyebrow">01 / TARGET AUDIENCE</div><h2>Who are we exploring?</h2></div><span className="muted-icon">◉</span></div>
+        <section className="panel audience"><div className="panel-heading"><div><div className="eyebrow">01 / TARGET AUDIENCE</div><h2>Who are we exploring?</h2></div><span className="muted-icon">◉</span></div>
           <div className="field-grid"><label className="field">Country<input readOnly value="Bangladesh"/></label><label className="field">City<input readOnly value="Dhaka"/></label></div>
           <label className="field section-label">Target segment</label>
           <div className="segment-options">{segments.map(s=><button key={s.value} type="button" className={"segment-option " + (scenario.targetSegment===s.value?"chosen":"")} onClick={()=>setSegment(s.value)}><span className="radio">{scenario.targetSegment===s.value?"●":""}</span><span><strong>{s.label}</strong><small>{s.note}</small></span></button>)}</div>
